@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Língua Portuguesa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #4CAF50, #2196F3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .quiz-container {
+            padding: 40px;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(45deg, #4CAF50, #2196F3);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid #4CAF50;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .question-number {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+        }
+        
+        .option:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+        }
+        
+        .option.selected {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+        
+        .option.correct {
+            background: #4CAF50 !important;
+            color: white !important;
+            border-color: #4CAF50 !important;
+        }
+        
+        .option.incorrect {
+            background: #f44336 !important;
+            color: white !important;
+            border-color: #f44336 !important;
+        }
+        
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #4CAF50, #2196F3);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .score-display {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .result-card {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 30px;
+        }
+        
+        .result-score {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .result-message {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .explanation {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .explanation h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .quiz-container {
+                padding: 20px;
+            }
+            
+            .question-card {
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Quiz de Língua Portuguesa</h1>
+            <p>Teste seus conhecimentos sobre gramática, ortografia e literatura</p>
+        </div>
+        
+        <div class="quiz-container">
+            <div class="score-display">
+                <span>Pontuação: <span id="score">0</span> / <span id="total-questions">15</span></span>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            
+            <div id="question-container">
+                <!-- Questões serão inseridas aqui -->
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-secondary" id="prev-btn" onclick="previousQuestion()" disabled>
+                    ⬅️ Anterior
+                </button>
+                
+                <div>
+                    <span id="question-counter">1 / 15</span>
+                </div>
+                
+                <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>
+                    Próxima ➡️
+                </button>
+            </div>
+            
+            <div id="result-container" class="hidden">
+                <div class="result-card">
+                    <div class="result-score" id="final-score">0/15</div>
+                    <div class="result-message" id="result-message"></div>
+                    <button class="btn btn-primary" onclick="restartQuiz()">
+                        🔄 Jogar Novamente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Array de objetos com as questões do quiz
+        const questoes = [
+            {
+                pergunta: "Qual é a função sintática da palavra 'rapidamente' na frase: 'O carro correu rapidamente pela estrada'?",
+                opcoes: ["Adjunto adverbial", "Predicativo", "Objeto direto", "Sujeito"],
+                resposta: 0,
+                explicacao: "A palavra 'rapidamente' é um advérbio de modo que modifica o verbo 'correu', exercendo a função de adjunto adverbial."
+            },
+            {
+                pergunta: "Assinale a alternativa que apresenta um exemplo de oração subordinada substantiva objetiva direta:",
+                opcoes: [
+                    "Espero que você venha amanhã.",
+                    "A casa onde moro é antiga.",
+                    "Como estava cansado, dormiu cedo.",
+                    "Trabalha muito, porém ganha pouco."
+                ],
+                resposta: 0,
+                explicacao: "Na frase 'Espero que você venha amanhã', a oração 'que você venha amanhã' funciona como objeto direto do verbo 'esperar'."
+            },
+            {
+                pergunta: "Qual das palavras abaixo está grafada INCORRETAMENTE?",
+                opcoes: ["Exceção", "Excessão", "Ascensão", "Dimensão"],
+                resposta: 1,
+                explicacao: "A grafia correta é 'exceção', com 'ç'. A palavra 'excessão' está incorreta."
+            },
+            {
+                pergunta: "Em qual alternativa o uso da crase está CORRETO?",
+                opcoes: [
+                    "Vou à casa de Maria.",
+                    "Refiro-me à você.",
+                    "Ela chegou à duas horas.",
+                    "Comprei à prazo."
+                ],
+                resposta: 0,
+                explicacao: "Em 'Vou à casa de Maria', há crase porque 'ir' pede preposição 'a' e 'casa' (no sentido de lar) pede artigo 'a'."
+            },
+            {
+                pergunta: "Qual é o plural correto da palavra 'cidadão'?",
+                opcoes: ["Cidadões", "Cidadãos", "Cidadans", "Cidadoens"],
+                resposta: 1,
+                explicacao: "O plural de 'cidadão' é 'cidadãos', seguindo a regra dos substantivos terminados em -ão que fazem plural em -ãos."
+            },
+            {
+                pergunta: "Identifique a figura de linguagem presente na frase: 'O silêncio falou mais alto que as palavras'.",
+                opcoes: ["Metáfora", "Paradoxo", "Hipérbole", "Eufemismo"],
+                resposta: 1,
+                explicacao: "É um paradoxo, pois apresenta uma contradição aparente: o silêncio não pode literalmente 'falar'."
+            },
+            {
+                pergunta: "Qual dos períodos abaixo apresenta concordância verbal INCORRETA?",
+                opcoes: [
+                    "Fazem dois anos que não o vejo.",
+                    "Houve muitos problemas na reunião.",
+                    "Existem pessoas interessadas no projeto.",
+                    "Deve haver soluções para o caso."
+                ],
+                resposta: 0,
+                explicacao: "O correto é 'Faz dois anos que não o vejo'. O verbo 'fazer' é impessoal quando indica tempo decorrido."
+            },
+            {
+                pergunta: "Em 'Machado de Assis é considerado o maior escritor brasileiro', o sujeito é:",
+                opcoes: ["Simples", "Composto", "Oculto", "Inexistente"],
+                resposta: 0,
+                explicacao: "'Machado de Assis' é um sujeito simples, pois possui apenas um núcleo."
+            },
+            {
+                pergunta: "Qual é a classificação do pronome 'cujo' na frase: 'O livro cujo autor desconheço é interessante'?",
+                opcoes: ["Relativo", "Demonstrativo", "Indefinido", "Interrogativo"],
+                resposta: 0,
+                explicacao: "'Cujo' é um pronome relativo que estabelece relação de posse entre dois substantivos."
+            },
+            {
+                pergunta: "Assinale a alternativa em que TODAS as palavras estão acentuadas corretamente:",
+                opcoes: [
+                    "Ímã, órfã, sótão",
+                    "Íman, órfan, sóton",
+                    "Imã, orfã, sotão",
+                    "Ímã, orfan, sótão"
+                ],
+                resposta: 0,
+                explicacao: "Todas as palavras seguem as regras de acentuação: ímã (oxítona terminada em ã), órfã (paroxítona terminada em ã), sótão (paroxítona terminada em ão)."
+            },
+            {
+                pergunta: "Qual é a função da palavra 'que' na frase: 'Sei que você virá'?",
+                opcoes: ["Conjunção integrante", "Pronome relativo", "Advérbio", "Preposição"],
+                resposta: 0,
+                explicacao: "A palavra 'que' é uma conjunção integrante, pois introduz uma oração subordinada substantiva."
+            },
+            {
+                pergunta: "Identifique a alternativa que contém um vício de linguagem:",
+                opcoes: [
+                    "Subir para cima",
+                    "Falar claramente",
+                    "Andar devagar",
+                    "Escrever bem"
+                ],
+                resposta: 0,
+                explicacao: "'Subir para cima' é um pleonasmo vicioso, pois 'subir' já indica movimento para cima."
+            },
+            {
+                pergunta: "Em qual alternativa há erro de regência verbal?",
+                opcoes: [
+                    "Prefiro cinema a teatro.",
+                    "Assisti ao filme ontem.",
+                    "Paguei o dentista.",
+                    "Perdoei ao amigo."
+                ],
+                resposta: 2,
+                explicacao: "O correto é 'Paguei ao dentista'. O verbo 'pagar' rege preposição quando se refere à pessoa."
+            },
+            {
+                pergunta: "Qual é o tempo e modo do verbo na frase: 'Se eu tivesse dinheiro, compraria uma casa'?",
+                opcoes: [
+                    "Pretérito imperfeito do subjuntivo",
+                    "Futuro do pretérito do indicativo",
+                    "Pretérito perfeito do indicativo",
+                    "Presente do subjuntivo"
+                ],
+                resposta: 0,
+                explicacao: "'Tivesse' está no pretérito imperfeito do subjuntivo, usado em orações condicionais."
+            },
+            {
+                pergunta: "Qual escola literária caracterizou-se pelo nacionalismo, indianismo e natureza exuberante?",
+                opcoes: ["Romantismo", "Realismo", "Parnasianismo", "Simbolismo"],
+                resposta: 0,
+                explicacao: "O Romantismo brasileiro caracterizou-se pelo nacionalismo, indianismo e pela valorização da natureza tropical."
+            }
+        ];
+
+        // Variáveis globais para controlar o estado do quiz
+        let questaoAtual = 0;
+        let pontuacao = 0;
+        let respostasSelecionadas = new Array(questoes.length).fill(-1);
+        let quizFinalizado = false;
+
+        // Função para inicializar o quiz
+        function inicializarQuiz() {
+            questaoAtual = 0;
+            pontuacao = 0;
+            respostasSelecionadas.fill(-1);
+            quizFinalizado = false;
+            
+            document.getElementById('score').textContent = pontuacao;
+            document.getElementById('total-questions').textContent = questoes.length;
+            document.getElementById('result-container').classList.add('hidden');
+            document.getElementById('question-container').classList.remove('hidden');
+            
+            mostrarQuestao();
+            atualizarControles();
+            atualizarProgresso();
+        }
+
+        // Função para mostrar a questão atual
+        function mostrarQuestao() {
+            const questao = questoes[questaoAtual];
+            const container = document.getElementById('question-container');
+            
+            let html = `
+                <div class="question-card">
+                    <div class="question-number">Questão ${questaoAtual + 1} de ${questoes.length}</div>
+                    <div class="question-text">${questao.pergunta}</div>
+                    <div class="options">
+            `;
+            
+            questao.opcoes.forEach((opcao, index) => {
+                const isSelected = respostasSelecionadas[questaoAtual] === index;
+                const classes = ['option'];
+                
+                if (isSelected) {
+                    classes.push('selected');
+                }
+                
+                if (quizFinalizado) {
+                    classes.push('disabled');
+                    if (index === questao.resposta) {
+                        classes.push('correct');
+                    } else if (isSelected && index !== questao.resposta) {
+                        classes.push('incorrect');
+                    }
+                }
+                
+                html += `
+                    <div class="${classes.join(' ')}" onclick="selecionarOpcao(${index})">
+                        ${String.fromCharCode(65 + index)}) ${opcao}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            
+            if (quizFinalizado) {
+                html += `
+                    <div class="explanation">
+                        <h4>💡 Explicação:</h4>
+                        <p>${questao.explicacao}</p>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+            
+            document.getElementById('question-counter').textContent = `${questaoAtual + 1} / ${questoes.length}`;
+        }
+
+        // Função para selecionar uma opção
+        function selecionarOpcao(index) {
+            if (quizFinalizado) return;
+            
+            respostasSelecionadas[questaoAtual] = index;
+            mostrarQuestao();
+            atualizarControles();
+        }
+
+        // Função para ir para a próxima questão
+        function nextQuestion() {
+            if (questaoAtual < questoes.length - 1) {
+                questaoAtual++;
+                mostrarQuestao();
+            } else {
+                finalizarQuiz();
+            }
+            atualizarControles();
+            atualizarProgresso();
+        }
+
+        // Função para voltar à questão anterior
+        function previousQuestion() {
+            if (questaoAtual > 0) {
+                questaoAtual--;
+                mostrarQuestao();
+                atualizarControles();
+                atualizarProgresso();
+            }
+        }
+
+        // Função para atualizar os controles
+        function atualizarControles() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            prevBtn.disabled = questaoAtual === 0;
+            
+            if (quizFinalizado) {
+                nextBtn.disabled = questaoAtual === questoes.length - 1;
+                nextBtn.textContent = questaoAtual === questoes.length - 1 ? 'Ver Resultado' : 'Próxima ➡️';
+            } else {
+                nextBtn.disabled = respostasSelecionadas[questaoAtual] === -1;
+                nextBtn.textContent = questaoAtual === questoes.length - 1 ? 'Finalizar 🏁' : 'Próxima ➡️';
+            }
+        }
+
+        // Função para atualizar a barra de progresso
+        function atualizarProgresso() {
+            const progresso = ((questaoAtual + 1) / questoes.length) * 100;
+            document.getElementById('progress').style.width = `${progresso}%`;
+        }
+
+        // Função para finalizar o quiz
+        function finalizarQuiz() {
+            quizFinalizado = true;
+            calcularPontuacao();
+            mostrarResultado();
+            questaoAtual = 0;
+            mostrarQuestao();
+            atualizarControles();
+        }
+
+        // Função para calcular a pontuação
+        function calcularPontuacao() {
+            pontuacao = 0;
+            respostasSelecionadas.forEach((resposta, index) => {
+                if (resposta === questoes[index].resposta) {
+                    pontuacao++;
+                }
+            });
+            document.getElementById('score').textContent = pontuacao;
+        }
+
+        // Função para mostrar o resultado final
+        function mostrarResultado() {
+            const resultContainer = document.getElementById('result-container');
+            const finalScore = document.getElementById('final-score');
+            const resultMessage = document.getElementById('result-message');
+            
+            finalScore.textContent = `${pontuacao}/${questoes.length}`;
+            
+            const porcentagem = (pontuacao / questoes.length) * 100;
+            let mensagem = '';
+            
+            if (porcentagem >= 90) {
+                mensagem = '🏆 Excelente! Você domina muito bem a língua portuguesa!';
+            } else if (porcentagem >= 70) {
+                mensagem = '👏 Muito bom! Você tem um bom conhecimento da língua portuguesa!';
+            } else if (porcentagem >= 50) {
+                mensagem = '📚 Bom trabalho! Continue estudando para melhorar ainda mais!';
+            } else {
+                mensagem = '📖 Continue praticando! O estudo constante é a chave do sucesso!';
+            }
+            
+            resultMessage.textContent = mensagem;
+            resultContainer.classList.remove('hidden');
+            
+            // Scroll para o resultado
+            resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Função para reiniciar o quiz
+        function restartQuiz() {
+            quizFinalizado = false;
+            inicializarQuiz();
+            document.querySelector('.quiz-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Inicializar o quiz quando a página carregar
+        document.addEventListener('DOMContentLoaded', inicializarQuiz);
+    </script>
+</body>
+</html>
